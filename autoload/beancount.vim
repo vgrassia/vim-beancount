@@ -258,3 +258,60 @@ function! beancount#get_context() abort
     call append(0, split(l:context, '\v\n'))
     normal! gg
 endfunction
+
+" Align currency codes in 'open' directives
+function! beancount#align_open(line1, line2) abort
+    " Save cursor position to adjust it if necessary
+    let l:cursor_col = col('.')
+    let l:cursor_line = line('.')
+    
+    " First pass: find all open directives and the longest account name
+    let l:max_len = 0
+    let l:open_lines = []
+    for l:current_line in range(a:line1, a:line2)
+        let l:line = getline(l:current_line)
+        " Match: date + 'open' + account + currency
+        let l:match = matchlist(l:line, '^\(\d\{4\}-\d\{2\}-\d\{2\}\s\+open\s\+\)\(\S\+\)\s\+\(\w\+\)\s*\(.*\)$')
+        if !empty(l:match)
+            let l:prefix = l:match[1]
+            let l:account = l:match[2]
+            let l:currency = l:match[3]
+            let l:suffix = l:match[4]
+            
+            let l:account_end = len(l:prefix) + len(l:account)
+            if l:account_end > l:max_len
+                let l:max_len = l:account_end
+            endif
+            call add(l:open_lines, {
+                \ 'line_num': l:current_line,
+                \ 'prefix': l:prefix,
+                \ 'account': l:account,
+                \ 'currency': l:currency,
+                \ 'suffix': l:suffix,
+                \ 'account_end': l:account_end
+            \ })
+        endif
+    endfor
+    
+    " Determine target column
+    let l:target_col = l:max_len + 2
+    
+    " Second pass: rewrite each line with aligned currency
+    for l:item in l:open_lines
+        let l:padding_needed = l:target_col - l:item.account_end
+        let l:padding = repeat(' ', l:padding_needed)
+        let l:new_line = l:item.prefix . l:item.account . l:padding . l:item.currency
+        if !empty(l:item.suffix)
+            let l:new_line .= ' ' . l:item.suffix
+        endif
+        call setline(l:item.line_num, l:new_line)
+        
+        " Adjust cursor if on modified line
+        if l:item.line_num == l:cursor_line && l:cursor_col > l:item.account_end
+            let l:old_line = l:item.prefix . l:item.account
+            let l:cursor_col = l:cursor_col - len(l:old_line) + len(l:item.prefix . l:item.account . l:padding)
+        endif
+    endfor
+    
+    call cursor(l:cursor_line, l:cursor_col)
+endfunction

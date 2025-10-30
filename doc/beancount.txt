@@ -50,6 +50,33 @@ COMMANDS                                              *beancount-commands*
                         vnoremap <buffer> <leader>= :AlignCommodity<CR>
 <
 
+                                                      *beancount-:AlignOpen*
+:AlignOpen          Aligns currency codes in 'open' directives by adding
+                    spaces between the account name and currency code so
+                    that all currency codes occur in the same column.
+
+                    The alignment is calculated based on the longest account
+                    name in the selected range.
+
+                    The command acts on a range, with the default being the
+                    current line. If the cursor happens to be inside that
+                    range and to the right of the account name, the cursor
+                    will be pushed to the right the appropriate amount, so
+                    that it remains on the same character.
+
+                    The script assumes the use of spaces for alignment. It
+                    does not understand tabs.
+
+                    Example mappings: >
+
+                        nnoremap <buffer> <leader>ao :AlignOpen<CR>
+                        vnoremap <buffer> <leader>ao :AlignOpen<CR>
+<
+                    Or to align an entire file of open directives: >
+
+                        :g/open/AlignOpen
+<
+
                                                       *beancount-:GetContext*
 :GetContext         Uses bean-doctor context to display the context of the
                     current line.

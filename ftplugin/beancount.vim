@@ -25,6 +25,9 @@ endif
 command! -buffer -range AlignCommodity
             \ :call beancount#align_commodity(<line1>, <line2>)
 
+command! -buffer -range AlignOpen
+            \ :call beancount#align_open(<line1>, <line2>)
+
 command! -buffer -range GetContext
             \ :call beancount#get_context()
 
